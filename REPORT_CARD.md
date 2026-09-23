@@ -27,7 +27,7 @@ The score describes this repository snapshot, not who authored any individual li
 - **Dependency:** A deterministic clock and movement/randomness seam for testing.
 - **Target:** Unscheduled
 - **Type:** Correctness / fairness
-- **Evidence:** `src/components/RaceScreen.tsx:79` advances ducks by mapping the original lane array; at `src/components/RaceScreen.tsx:108`, places are assigned immediately in that iteration order. `src/components/RaceScreen.tsx:124` then sorts by the already assigned place. Two ducks that cross during one animation frame are therefore ranked by lane order rather than their fractional crossing time.
+- **Evidence:** `src/components/RaceScreen.tsx:79` advances ducks by mapping the original lane array; at `src/components/RaceScreen.tsx:108`, places are assigned immediately in that iteration order. `src/components/RaceScreen.tsx:128` then sorts by the already assigned place. Two ducks that cross during one animation frame are therefore ranked by lane order rather than their fractional crossing time.
 - **Impact:** The selected draft or game order can change with frame cadence and original array order, so results are not defensibly fair.
 - **Acceptance criteria:**
   - For each crossing duck, compute an interpolated crossing time within the frame from its previous position, new position, and finish line.
@@ -44,7 +44,7 @@ The score describes this repository snapshot, not who authored any individual li
 - **Dependency:** None.
 - **Target:** Unscheduled
 - **Type:** User preference / accessibility
-- **Evidence:** `src/App.tsx:52` and `src/App.tsx:67` pass the global sound setting to countdown and race, but not the result screen. `src/components/ResultsScreen.tsx:24` calls `playFanfare()` unconditionally.
+- **Evidence:** `src/App.tsx:55` passes the global sound setting to countdown and race, but the result render at `src/App.tsx:68-72` omits it. `src/components/ResultsScreen.tsx:34` calls `playFanfare()` unconditionally.
 - **Impact:** Users who explicitly mute the experience can still receive unexpected audio at the loudest celebratory moment.
 - **Acceptance criteria:**
   - The same global sound preference controls countdown, race audio, and result fanfare.
