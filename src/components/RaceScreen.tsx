@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { DUCK_COLORS } from '../types';
 import type { DuckState, FinishEntry } from '../types';
 import { playSplash } from '../utils/sound';
+import { orderFinishers } from '../utils/finishOrder';
 
 interface Props {
   names: string[];
@@ -75,6 +76,7 @@ export function RaceScreen({ names, onRaceComplete, soundEnabled }: Props) {
       active.reduce((s, d) => s + d.position, 0) / active.length;
 
     let changed = false;
+    const finishers: { duck: DuckState; prevPosition: number; speed: number }[] = [];
 
     const next = arr.map(duck => {
       if (duck.finished) return duck;
@@ -103,20 +105,26 @@ export function RaceScreen({ names, onRaceComplete, soundEnabled }: Props) {
       }
 
       const speed = BASE_RATE * d.baseSpeed * d.currentModifier * rubberBand * timeNudge;
+      const prevPosition = d.position;
       d.position += speed * dt;
 
       if (d.position >= 1) {
         d.position = 1;
         d.finished = true;
         d.finishTime = elapsed;
-        placeCounter.current += 1;
-        d.finishPlace = placeCounter.current;
+        finishers.push({ duck: d, prevPosition, speed });
         if (soundRef.current) playSplash();
         changed = true;
       }
 
       return d;
     });
+
+    // ducks that cross in the same frame place by who reached the line first, not by lane
+    for (const f of orderFinishers(finishers)) {
+      placeCounter.current += 1;
+      f.duck.finishPlace = placeCounter.current;
+    }
 
     ducksRef.current = next;
     setDucks(next);
