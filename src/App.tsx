@@ -69,6 +69,7 @@ function App() {
           finishOrder={finishOrder}
           onRaceAgain={handleRaceAgain}
           onEditNames={handleEditNames}
+          soundEnabled={soundEnabled}
         />
       )}
     </div>

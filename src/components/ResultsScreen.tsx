@@ -6,6 +6,7 @@ interface Props {
   finishOrder: FinishEntry[];
   onRaceAgain: () => void;
   onEditNames: () => void;
+  soundEnabled: boolean;
 }
 
 function placeMedal(place: number): string {
@@ -21,17 +22,19 @@ function ordinal(n: number): string {
   return n + (s[(v - 20) % 10] || s[v] || s[0]);
 }
 
-export function ResultsScreen({ finishOrder, onRaceAgain, onEditNames }: Props) {
+export function ResultsScreen({ finishOrder, onRaceAgain, onEditNames, soundEnabled }: Props) {
   const [showBJ, setShowBJ] = useState(false);
   const [copied, setCopied] = useState(false);
   const fanfarePlayed = useRef(false);
+  const soundRef = useRef(soundEnabled);
+  soundRef.current = soundEnabled;
 
   useEffect(() => {
     const t = setTimeout(() => {
       setShowBJ(true);
       if (!fanfarePlayed.current) {
         fanfarePlayed.current = true;
-        playFanfare();
+        if (soundRef.current) playFanfare();
       }
     }, finishOrder.length * 100 + 600);
     return () => clearTimeout(t);
